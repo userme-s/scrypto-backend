@@ -1,6 +1,6 @@
-package com.scrypto.backend.controller;
+package com.scrypto.backend.registration.controller;
 
-import com.scrypto.backend.dto.AttendanceRequest;
+import com.scrypto.backend.registration.dto.AttendanceRequest;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 

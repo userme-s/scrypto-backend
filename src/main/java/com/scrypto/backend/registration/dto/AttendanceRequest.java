@@ -1,4 +1,4 @@
-package com.scrypto.backend.dto;
+package com.scrypto.backend.registration.dto;
 
 import lombok.Getter;
 import lombok.Setter;
