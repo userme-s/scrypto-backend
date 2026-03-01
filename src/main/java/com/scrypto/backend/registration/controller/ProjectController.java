@@ -1,6 +1,6 @@
 package com.scrypto.backend.registration.controller;
 
-import com.scrypto.backend.registration.domain.Activity;
+import com.scrypto.backend.registration.entity.Activity;
 import com.scrypto.backend.registration.repository.ActivityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
