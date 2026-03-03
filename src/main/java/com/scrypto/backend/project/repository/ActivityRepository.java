@@ -1,6 +1,6 @@
-package com.scrypto.backend.registration.repository;
+package com.scrypto.backend.project.repository;
 
-import com.scrypto.backend.registration.entity.Activity;
+import com.scrypto.backend.project.entity.Activity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.scrypto.backend.registration.entity;
+package com.scrypto.backend.project.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

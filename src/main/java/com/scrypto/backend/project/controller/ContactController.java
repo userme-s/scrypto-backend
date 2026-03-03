@@ -1,7 +1,7 @@
-package com.scrypto.backend.registration.controller;
+package com.scrypto.backend.project.controller;
 
-import com.scrypto.backend.registration.entity.Recruitment;
-import com.scrypto.backend.registration.repository.RecruitmentRepository;
+import com.scrypto.backend.project.entity.Recruitment;
+import com.scrypto.backend.project.repository.RecruitmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
