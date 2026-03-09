@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -17,12 +18,12 @@ public class AdminController {
     private final AdminService adminService;
 
     /**
-     * 전체 사용자 목록 조회
-     * GET /api/admin/users
+     * role별로 사용자 조회 및 전체 사용자 목록 조회
+     * GET /api/admin/members
      */
-    @GetMapping("/users")
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(adminService.getAllUsers());
+    @GetMapping("/members")
+    public ResponseEntity<List<User>> getUsers(@RequestParam String role) {
+        return ResponseEntity.ok(adminService.getUsers(role));
     }
 
     /**
@@ -38,8 +39,8 @@ public class AdminController {
      * 가입 수락: PENDING_MEMBER → MEMBER
      * PUT /api/admin/users/{id}/approve
      */
-    @PutMapping("/users/{id}/approve")
-    public ResponseEntity<?> approveUser(@PathVariable Long id) {
+    @PostMapping("/approve")
+    public ResponseEntity<?> approveUser(@RequestBody Long id) {
         try {
             User approved = adminService.approveUser(id);
             return ResponseEntity.ok(approved);
@@ -56,8 +57,8 @@ public class AdminController {
     @PostMapping("/reject")
     public ResponseEntity<?> rejectUser(@RequestBody RejectRequest request) {
         try {
-            User rejected = adminService.rejectUser(request);
-            return ResponseEntity.ok(rejected);
+            adminService.rejectUser(request);
+            return ResponseEntity.ok(Map.of("message", "가입 요청이 거절되었습니다."));
         } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

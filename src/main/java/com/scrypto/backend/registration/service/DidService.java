@@ -28,8 +28,8 @@ public class DidService {
     @Transactional
     public void signUp(DidRegistrationRequest request) {
         // 학번 중복 확인 (REJECTED_USER는 학번이 변형되므로 제외)
-        if (userRepository.existsByStudentNoAndRoleNot(request.getStudentNo(), UserRole.REJECTED_USER)) {
-            throw new IllegalArgumentException("이미 가입 신청된 학번입니다: " + request.getStudentNo());
+        if (userRepository.existsByStudentNoAndRoleNot(request.getStudent_no(), UserRole.REJECTED_USER)) {
+            throw new IllegalArgumentException("이미 가입 신청된 학번입니다: " + request.getStudent_no());
         }
 
         // DID 중복 확인
@@ -37,9 +37,14 @@ public class DidService {
             throw new IllegalArgumentException("이미 등록된 DID입니다: " + request.getDid());
         }
 
+        // 이메일 중복 확인
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException("이미 사용 중인 이메일입니다: " + request.getEmail());
+        }
+
         // 사용자 정보 저장 (PENDING_MEMBER)
         User user = new User();
-        user.setStudentNo(request.getStudentNo());
+        user.setStudentNo(request.getStudent_no());
         user.setName(request.getName());
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());
@@ -64,15 +69,17 @@ public class DidService {
     }
 
     /**
-     * 회원가입 중복 확인 (email, phone, did)
+     * 회원가입 중복 확인
      * true = 중복 있음, false = 사용 가능
      */
     @Transactional(readOnly = true)
-    public DuplicateCheckResponse checkDuplicate(String email, String phone, String did) {
-        boolean emailDuplicated = userRepository.existsByEmail(email);
-        boolean phoneDuplicated = phone != null && userRepository.existsByPhone(phone);
-        boolean didDuplicated   = didDocumentRepository.existsByDid(did);
-
-        return new DuplicateCheckResponse(emailDuplicated, phoneDuplicated, didDuplicated);
+    public boolean checkDuplicate(String type, String value) {
+        return switch (type) {
+            case "email"      -> userRepository.existsByEmail(value);
+            case "phone"      -> userRepository.existsByPhone(value);
+            case "did"        -> didDocumentRepository.existsByDid(value);
+            case "student_no" -> userRepository.existsByStudentNoAndRoleNot(value, UserRole.REJECTED_USER);
+            default -> throw new IllegalArgumentException("지원하지 않는 type입니다: " + type);
+        };
     }
 }

@@ -33,8 +33,17 @@ public class AdminService {
      * 전체 사용자 목록 조회
      */
     @Transactional(readOnly = true)
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public List<User> getUsers(String role) {
+        List<User> response;
+        response = switch (role) {
+            case "PENDING_MEMBER" -> userRepository.findAllByRole(UserRole.PENDING_MEMBER);
+            case "MEMBER" -> userRepository.findAllByRole(UserRole.MEMBER);
+            case "REJECTED_MEMBER" -> userRepository.findAllByRole(UserRole.REJECTED_MEMBER);
+            case "EXPIRED" -> userRepository.findAllByRole(UserRole.EXPIRED);
+            case "all" -> userRepository.findAll();
+            default -> throw new IllegalArgumentException("지원하지 않는 role입니다: " + role);
+        };
+        return response;
     }
 
     /**
@@ -52,8 +61,8 @@ public class AdminService {
      * 가입 거절:
      * 1. 사용자 role을 REJECTED_USER로 변경
      * 2. unique 컬럼(studentNo, email, phone, did)에 _rejected_날짜 suffix 추가
-     *    (userId는 숫자형 PK 자동증가이므로 제외)
-     *    예) 20231234 -> 20231234_rejected_260301
+     * (userId는 숫자형 PK 자동증가이므로 제외)
+     * 예) 20231234 -> 20231234_rejected_260301
      */
     @Transactional
     public User rejectUser(RejectRequest request) {
