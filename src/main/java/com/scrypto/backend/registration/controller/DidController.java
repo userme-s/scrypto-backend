@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 public class DidController {
 
     private final DidService didService;
-
     /**
      * DID 회원가입
      * POST /api/auth/register
