@@ -53,6 +53,11 @@ public class DidService {
         user.setTeamId(request.getTeam_id());
         user.setPositionId(request.getPosition_id());
         user.setDid(request.getDid());
+        user.setStatusCode(request.getStatus_code());
+        user.setClubJoinedAt(null);
+        user.setVcValidUntil(null);
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
 
         Integer positionId = request.getPosition_id();
         UserRole role = (positionId != null && (positionId == 1 || positionId == 2))
@@ -64,7 +69,7 @@ public class DidService {
         // DID 문서 저장
         DidDocument didDocument = new DidDocument();
         didDocument.setDid(request.getDid());
-        didDocument.setDocumentJson(request.getDocumentJson());
+        didDocument.setDocumentJson(request.getDidDocument());
         didDocumentRepository.save(didDocument);
     }
 

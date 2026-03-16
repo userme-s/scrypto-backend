@@ -1,9 +1,13 @@
 package com.scrypto.backend.service;
 
+import com.scrypto.backend.dto.MemberResponse;
 import com.scrypto.backend.dto.RejectRequest;
 import com.scrypto.backend.entity.User;
 import com.scrypto.backend.enums.UserRole;
+import com.scrypto.backend.repository.PositionRepository;
+import com.scrypto.backend.repository.TeamRepository;
 import com.scrypto.backend.repository.UserRepository;
+import com.scrypto.backend.repository.UserStatusCodeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,6 +24,9 @@ import java.util.List;
 public class AdminService {
 
     private final UserRepository userRepository;
+    private final TeamRepository teamRepository;
+    private final PositionRepository positionRepository;
+    private final UserStatusCodeRepository userStatusCodeRepository;
 
     /**
      * 가입 대기 중인 사용자 목록 조회 (PENDING_MEMBER)
@@ -33,9 +40,8 @@ public class AdminService {
      * 전체 사용자 목록 조회
      */
     @Transactional(readOnly = true)
-    public List<User> getUsers(String role) {
-        List<User> response;
-        response = switch (role) {
+    public List<MemberResponse> getUsers(String role) {
+        List<User> users = switch (role) {
             case "PENDING_MEMBER" -> userRepository.findAllByRole(UserRole.PENDING_MEMBER);
             case "MEMBER" -> userRepository.findAllByRole(UserRole.MEMBER);
             case "REJECTED_MEMBER" -> userRepository.findAllByRole(UserRole.REJECTED_MEMBER);
@@ -43,7 +49,45 @@ public class AdminService {
             case "all" -> userRepository.findAll();
             default -> throw new IllegalArgumentException("지원하지 않는 role입니다: " + role);
         };
-        return response;
+        return users.stream().map(this::toMemberResponse).toList();
+    }
+
+    private MemberResponse toMemberResponse(User user) {
+        String departmentName = user.getTeamId() != null
+                ? teamRepository.findById(user.getTeamId()).map(t -> t.getName()).orElse(null)
+                : null;
+
+        String position = user.getPositionId() != null
+                ? positionRepository.findById(user.getPositionId()).map(p -> p.getName()).orElse(null)
+                : null;
+
+        String memberStatus = user.getStatusCode() != null
+                ? userStatusCodeRepository.findById(user.getStatusCode()).map(s -> s.getName()).orElse(null)
+                : null;
+
+        LocalDate vcExpiryDate = user.getVcValidUntil();
+        LocalDate vcIssuedDate = vcExpiryDate != null ? vcExpiryDate.minusMonths(6) : null;
+
+        return MemberResponse.builder()
+                .id(user.getUserId())
+                .name(user.getName())
+                .student_no(user.getStudentNo())
+                .major(user.getMajor())
+                .generation(user.getGeneration())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .team_id(user.getTeamId())
+                .department_name(departmentName)
+                .position_id(user.getPositionId())
+                .position(position)
+                .status_code(user.getStatusCode())
+                .memberStatus(memberStatus)
+                .role(user.getRole())
+                .did(user.getDid())
+                .club_joined_at(user.getClubJoinedAt())
+                .vcIssuedDate(vcIssuedDate)
+                .vcExpiryDate(vcExpiryDate)
+                .build();
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.scrypto.backend.controller;
 
+import com.scrypto.backend.dto.MemberResponse;
 import com.scrypto.backend.dto.RejectRequest;
 import com.scrypto.backend.entity.User;
 import com.scrypto.backend.service.AdminService;
@@ -22,7 +23,7 @@ public class AdminController {
      * GET /api/admin/members
      */
     @GetMapping("/members")
-    public ResponseEntity<List<User>> getUsers(@RequestParam String role) {
+    public ResponseEntity<List<MemberResponse>> getUsers(@RequestParam String role) {
         return ResponseEntity.ok(adminService.getUsers(role));
     }
 

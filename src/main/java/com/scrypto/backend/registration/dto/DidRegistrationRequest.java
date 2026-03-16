@@ -17,5 +17,6 @@ public class DidRegistrationRequest {
     private Integer team_id;                // 팀 ID
     private Integer position_id;            // 포지션 ID
     private String did;                     // DID 식별자 (예: did:example:abc123)
-    private Map<String, Object> documentJson; // DID 문서 (JSON 객체)
+    private Integer status_code;            // 상태 코드
+    private Map<String, Object> didDocument; // DID 문서 (JSON 객체)
 }
