@@ -1,0 +1,88 @@
+@baseUrl = http://localhost:8080
+
+### 1) (admin) Challenge 생성
+POST {{baseUrl}}/api/auth/challenge
+Content-Type: application/json
+
+{
+  "did": "did:scrypto:test-123"
+}
+
+> {%
+    client.global.set("adminChallenge", response.body.challenge);
+%}
+
+### 2) (admin) VP 검증 + JWT 발급
+POST {{baseUrl}}/api/verifier/verify-presentation
+Content-Type: application/json
+
+{
+  "challenge": "{{adminChallenge}}",
+  "presentation": {
+    "id": "did:scrypto:test-123",
+    "type": "VerifiablePresentation",
+    "verifiableCredential": [],
+    "proof": {
+      "type": "EcdsaP256Signature2019",
+      "challenge": "{{adminChallenge}}",
+      "signature": "AA=="
+    }
+  }
+}
+
+> {%
+    client.global.set("adminToken", response.body.token);
+    client.global.set("adminRole", response.body.membershipRole);
+%}
+
+### 3) (admin) 내 정보 조회 (JWT 테스트)
+GET {{baseUrl}}/api/user/me
+Authorization: Bearer {{adminToken}}
+
+### 4) (admin) 관리자 API 접근 테스트 (200 나와야 정상)
+GET {{baseUrl}}/api/admin/test
+Authorization: Bearer {{adminToken}}
+
+
+### 5) (regular) Challenge 생성
+POST {{baseUrl}}/api/auth/challenge
+Content-Type: application/json
+
+{
+  "did": "did:scrypto:test-999"
+}
+
+> {%
+    client.global.set("regularChallenge", response.body.challenge);
+%}
+
+### 6) (regular) VP 검증 + JWT 발급
+POST {{baseUrl}}/api/verifier/verify-presentation
+Content-Type: application/json
+
+{
+  "challenge": "{{regularChallenge}}",
+  "presentation": {
+    "id": "did:scrypto:test-999",
+    "type": "VerifiablePresentation",
+    "verifiableCredential": [],
+    "proof": {
+      "type": "EcdsaP256Signature2019",
+      "challenge": "{{regularChallenge}}",
+      "signature": "AA=="
+    }
+  }
+}
+
+> {%
+    client.global.set("regularToken", response.body.token);
+    client.global.set("regularRole", response.body.membershipRole);
+%}
+
+### 7) (regular) 내 정보 조회 (JWT 테스트)
+GET {{baseUrl}}/api/user/me
+Authorization: Bearer {{regularToken}}
+
+### 8) (regular) 관리자 API 접근 테스트 (403 나와야 정상)
+GET {{baseUrl}}/api/admin/test
+Authorization: Bearer {{regularToken}}
